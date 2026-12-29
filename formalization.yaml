@@ -59,6 +59,12 @@ related_formalizations:
       Source of the formal statement. IsCoveringSet, IsIrreducibleCoveringSet and the statement of
       erdos_1189.variants.simpson are copied verbatim (Apache-2.0). That file has the statement
       with `sorry` and no proof; on 2026-12-29 it had no formal_proof link for this variant.
+  - id: "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos275.lean"
+    relationship: "independent"
+    note: >-
+      Erdős Problem 275 in formal-conjectures is the Crittenden–Vanden Eynden theorem; this Lean
+      proof (by Alexeev, using Aristotle) is linked there. Lemma Erdos1189.cover_of_cover_block is a
+      forward form of the same theorem. That proof was not consulted; the present one is independent.
   - id: "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/Erdos1189.erdos_1189.variants.simpson.lean"
     relationship: "independent"
     note: >-

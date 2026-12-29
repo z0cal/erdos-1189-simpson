@@ -22,7 +22,9 @@ residues `0, 0, 1, 5, 7`. Its largest modulus is `12 ≤ 2^4`.
   progressions covering the first 2^n integers cover all integers*, Proc. Amer. Math. Soc. 24
   (1970), 475–481, [doi:10.1090/S0002-9939-1970-0258719-2](https://doi.org/10.1090/S0002-9939-1970-0258719-2).
   Its statement was known in advance; the paper was not consulted. The proof given here, by roots
-  of unity and a vanishing lemma for exponential sums, was written independently.
+  of unity and a vanishing lemma for exponential sums, was written independently. A Lean proof of
+  this theorem already exists (Erdős Problem 275 in formal-conjectures, by Alexeev using Aristotle);
+  it was not consulted either.
 - The definitions and the statement are copied verbatim from formal-conjectures (Apache-2.0).
 - **Other formalization.** A separate Lean proof of this variant exists on the Left to Solve
   platform (`lefttosolve2/open-math-agents`, file `proofs/Erdos1189.erdos_1189.variants.simpson.lean`,
