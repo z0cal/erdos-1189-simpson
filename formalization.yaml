@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 1189: Simpson's bound for the moduli of irreducible covering sets"
+  description: >-
+    A Lean 4 and Mathlib proof that every modulus of an irreducible covering set M is at most
+    2^(|M|-1). A covering set is a finite set of integers greater than 1 for which residues can be
+    chosen so that the corresponding congruence classes cover the integers. It is irreducible
+    when no proper subset is a covering set. This is the statement erdos_1189.variants.simpson of
+    the formal-conjectures repository, a known result attributed to R. J. Simpson (1985); no
+    novelty is claimed. The proof is independent of Simpson's paper. It proves the
+    Crittenden–Vanden Eynden theorem (k congruences that cover 2^k consecutive integers cover all
+    integers) by roots of unity and a vanishing lemma for exponential sums, then applies it to the
+    congruences that remain after one modulus is removed.
+  authors: ["TODO: author name"]
+  responsible_maintainers: ["TODO: author name"]
+  license: "Apache-2.0"
+
+sources:
+  - title: "Regular coverings of the integers by arithmetic progressions"
+    authors: ["R. J. Simpson"]
+    id: "Acta Arithmetica 45 (1985), 145–152"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      The bound is attributed to Simpson by the formal-conjectures file for Erdős Problem 1189.
+      The paper was not consulted; the proof here was found from the statement alone.
+    author_endorsement: "not-contacted"
+  - title: "Any n arithmetic progressions covering the first 2^n integers cover all integers"
+    authors: ["R. B. Crittenden", "C. L. Vanden Eynden"]
+    id: "doi:10.1090/S0002-9939-1970-0258719-2"
+    type: "paper"
+    location: "Proc. Amer. Math. Soc. 24 (1970), 475–481"
+    relationship: "independently-proves"
+    note: >-
+      Lemma Erdos1189.cover_all_of_cover_block is this theorem. Its statement was recalled from
+      memory by the AI model; the paper was not consulted. The proof by roots of unity and
+      Lemma A (Erdos1189.expSum_eq_zero) was written independently.
+    author_endorsement: "not-contacted"
+  - title: "Erdős Problem #1189"
+    authors: ["T. F. Bloom"]
+    id: "https://www.erdosproblems.com/1189"
+    type: "web discussion"
+    relationship: "background"
+    note: "The problem collection entry; its page was not read for this work."
+  - title: "A survey of problems in combinatorial number theory"
+    authors: ["P. Erdős"]
+    id: "Ann. Discrete Math. 6 (1980), 89–115"
+    type: "paper"
+    relationship: "background"
+    note: "Original source of Erdős Problem 1189, as cited by formal-conjectures; not consulted."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/81b9ece3370fcb843744d41c74fa69ae8a125ac4/FormalConjectures/ErdosProblems/1189.lean"
+    relationship: "other"
+    note: >-
+      Source of the formal statement. IsCoveringSet, IsIrreducibleCoveringSet and the statement of
+      erdos_1189.variants.simpson are copied verbatim (Apache-2.0). That file has the statement
+      with `sorry` and no proof. On 2026-12-29 no formal proof of this variant was found in open
+      formal-conjectures pull requests, in Palomar, or in GitHub code.
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11B25", "11A07"]
+
+status:
+  scope: "Complete proof of erdos_1189.variants.simpson, with the formal-conjectures statement unchanged."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "Erdos1189.erdos_1189.variants.simpson"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude Code CLI with shell access and a local Lean 4 / Mathlib toolchain. The model found the
+        informal proof and wrote all Lean code; the human author directed the work.
+      prompting_notes: >-
+        The human author instructed the model not to read any existing proof of the result (paper,
+        forum discussion or formalization) and to write its own proof and code. The model worked from
+        the formal-conjectures definitions and statement only.
+    - method: "agent"
+      models: ["claude-sonnet-5-5"]
+      framework: "Claude Code (subagent)"
+      tool_setup: "Adversarial review of the informal proof and of the Lean code, including a rebuild."
+  notes: >-
+    The informal proof was written first (Lemma A, Lemma B, main theorem), then formalized.
+    The Lean development compiled without changes to the mathematical plan.
+
+fidelity:
+  divergences: >-
+    None in the statement, which is the formal-conjectures statement verbatim. The proof uses only
+    the weak form of irreducibility, in which the residues are fixed.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["Claude Sonnet 5.5 (AI model)"]
+  notes: >-
+    The adversarial AI review checked every step of the informal proof, edge cases (one modulus,
+    modulus 1, empty sets, repeated or zero bases), statement fidelity and integrity (no sorry,
+    native_decide or extra axioms), and found no errors. TODO: record the human author's own review.
+
+alignment:
+  namespace: "Erdos1189"
+  statements:
+    - source: "Simpson's bound (Simpson 1985); formal-conjectures erdos_1189.variants.simpson"
+      lean: "Erdos1189.erdos_1189.variants.simpson"
+      module: "Challenge / Solution"
+      status: "proved"
+    - source: "Crittenden–Vanden Eynden theorem (1970)"
+      lean: "Erdos1189.cover_all_of_cover_block"
+      module: "Solution"
+      status: "proved"
+      note: "Auxiliary lemma, not part of the compared statement."
