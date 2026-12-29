@@ -13,16 +13,15 @@ public import Mathlib
 # Proof of Simpson's bound (Erdős Problem 1189, variant `simpson`)
 
 * `Erdos1189.expSum_eq_zero` (Lemma A): a sum of `N` complex exponentials `∑ cᵢ μᵢ ^ t` that
-  vanishes for `t = 0, …, N - 1` vanishes for every `t : ℕ`. Proved by induction on the index set,
-  using the difference `u (t + 1) - μⱼ * u t`, which has one term fewer.
-* `Erdos1189.cover_all_of_cover_block` (Lemma B, the Crittenden–Vanden Eynden theorem): if the
-  congruences `x ≡ a m (mod m)`, `m ∈ s`, cover `2 ^ |s|` consecutive integers, they cover `ℤ`.
-  With a primitive `m`-th root of unity `ζₘ`, the product `∏ (1 - ζₘ ^ (bₘ + t))` vanishes exactly
-  at the covered `t`; it expands into `2 ^ |s|` exponentials, so Lemma A applies; periodicity
-  modulo `∏ m` handles negative integers.
+  vanishes for `t = 0, …, N - 1` vanishes for every `t : ℕ`. Induction on the index set: the
+  difference `u (t + 1) - μⱼ * u t` has one term fewer.
+* `Erdos1189.cover_of_cover_block` (Lemma B, a forward form of the Crittenden–Vanden Eynden
+  theorem): if the congruences `x ≡ a m (mod m)`, `m ∈ s`, cover `w, …, w + 2 ^ |s| - 1`, they cover
+  every `w + t` with `t ≥ 0`. The product `∏ (1 - ζₘ ^ (w + t - a m))`, with `ζₘ` a primitive
+  `m`-th root of unity, vanishes exactly at the covered `t` and is a sum of `2 ^ |s|` exponentials.
 * `Erdos1189.erdos_1189.variants.simpson`: if `n ∈ M` had `n > 2 ^ (|M| - 1)`, take `z₀` covered
-  only by the congruence of `n` (it exists by irreducibility); the other `|M| - 1` congruences
-  cover `z₀ + 1, …, z₀ + 2 ^ (|M| - 1)`, hence all of `ℤ` by Lemma B, including `z₀`.
+  only by the congruence of `n` (it exists by irreducibility). The other `k = |M| - 1` congruences
+  cover the `2 ^ k` integers `z₀ - 2 ^ k, …, z₀ - 1`, so by Lemma B they also cover `z₀`.
 -/
 
 @[expose] public section
@@ -30,7 +29,6 @@ public import Mathlib
 open Finset Complex
 
 namespace Erdos1189
-
 
 /-- `M` is a covering set: every element of `M` is greater than `1`, and there are residues
 `a m` (one for each `m ∈ M`) such that every integer `z` is congruent to `a m` modulo some `m ∈ M`. -/
@@ -77,69 +75,48 @@ theorem expSum_eq_zero {ι : Type*} [DecidableEq ι] (μ : ι → ℂ) :
         linear_combination hv t - e t
       rw [key, iht, mul_zero]
 
-/-- **Lemma B** (Crittenden–Vanden Eynden). If the congruences `x ≡ a m (mod m)`, `m ∈ s`, cover
-`2 ^ |s|` consecutive integers, then they cover every integer. -/
-theorem cover_all_of_cover_block (s : Finset ℕ) (hs : ∀ m ∈ s, 0 < m) (a : ℕ → ℤ) (z : ℤ)
-    (h : ∀ t : ℕ, t < 2 ^ s.card → ∃ m ∈ s, z + t ≡ a m [ZMOD m]) :
-    ∀ x : ℤ, ∃ m ∈ s, x ≡ a m [ZMOD m] := by
+/-- **Lemma B.** If the congruences `x ≡ a m (mod m)`, `m ∈ s`, cover the `2 ^ |s|` consecutive
+integers `w, …, w + 2 ^ |s| - 1`, then they cover `w + t` for every `t ≥ 0`. -/
+theorem cover_of_cover_block (s : Finset ℕ) (hs : ∀ m ∈ s, 0 < m) (a : ℕ → ℤ) (w : ℤ)
+    (h : ∀ t : ℕ, t < 2 ^ s.card → ∃ m ∈ s, w + t ≡ a m [ZMOD m]) :
+    ∀ t : ℕ, ∃ m ∈ s, w + t ≡ a m [ZMOD m] := by
   classical
-  set ζ : ℕ → ℂ := fun m => exp (2 * (Real.pi : ℂ) * I / m) with hζ
+  -- `ζ m` is a primitive `m`-th root of unity
+  set ζ : ℕ → ℂ := fun m => exp (2 * (Real.pi : ℂ) * I / m)
   have hprim : ∀ m ∈ s, IsPrimitiveRoot (ζ m) m :=
     fun m hm => isPrimitiveRoot_exp m (hs m hm).ne'
-  set b : ℕ → ℕ := fun m => ((z - a m) % (m : ℤ)).toNat with hb
-  -- `z + t` is covered by `m` exactly when `ζ m ^ (b m + t) = 1`
-  have hcov : ∀ m ∈ s, ∀ t : ℕ, (z + t ≡ a m [ZMOD m] ↔ ζ m ^ (b m + t) = 1) := by
+  -- `w + t` is covered by `m` exactly when `ζ m ^ (w + t - a m) = 1`
+  have hcov : ∀ m ∈ s, ∀ t : ℕ, (w + t ≡ a m [ZMOD m] ↔ ζ m ^ (w + t - a m) = 1) := by
     intro m hm t
-    rw [(hprim m hm).pow_eq_one_iff_dvd]
-    have hm0 : (0 : ℤ) < m := by exact_mod_cast hs m hm
-    have hbm : ((b m : ℕ) : ℤ) = (z - a m) % m :=
-      Int.toNat_of_nonneg (Int.emod_nonneg _ hm0.ne')
-    rw [← Int.natCast_dvd_natCast, Nat.cast_add, hbm]
-    have e1 : (z - a m) % m + t ≡ z + t - a m [ZMOD m] := by
-      have := (Int.mod_modEq (z - a m) m).add_right (t : ℤ)
-      rwa [show z - a m + (t : ℤ) = z + t - a m by ring] at this
-    rw [Int.modEq_comm, Int.modEq_iff_dvd, ← Int.modEq_zero_iff_dvd, ← Int.modEq_zero_iff_dvd]
-    exact ⟨fun h => e1.trans h, fun h => e1.symm.trans h⟩
-  -- expansion of the product into `2 ^ |s|` exponentials
-  have hF : ∀ t : ℕ, ∏ m ∈ s, (1 - ζ m ^ (b m + t)) =
-      ∑ T ∈ s.powerset, (∏ m ∈ T, -(ζ m ^ b m)) * (∏ m ∈ T, ζ m) ^ t := by
+    rw [(hprim m hm).zpow_eq_one_iff_dvd]
+    exact Int.modEq_comm.trans Int.modEq_iff_dvd
+  -- the product over `s` is a sum of `2 ^ |s|` exponentials in `t`
+  have hF : ∀ t : ℕ, ∏ m ∈ s, (1 - ζ m ^ (w + t - a m)) =
+      ∑ T ∈ s.powerset, (∏ m ∈ T, -(ζ m ^ (w - a m))) * (∏ m ∈ T, ζ m) ^ t := by
     intro t
-    have hp := Finset.prod_add (fun m => -(ζ m ^ (b m + t))) (fun _ => (1 : ℂ)) s
+    have hp := Finset.prod_add (fun m => -(ζ m ^ (w + t - a m))) (fun _ => (1 : ℂ)) s
     simp only [prod_const_one, mul_one] at hp
-    rw [show (∏ m ∈ s, (1 - ζ m ^ (b m + t))) = ∏ m ∈ s, (-(ζ m ^ (b m + t)) + 1) from
+    rw [show (∏ m ∈ s, (1 - ζ m ^ (w + t - a m))) = ∏ m ∈ s, (-(ζ m ^ (w + t - a m)) + 1) from
       prod_congr rfl (fun m _ => by ring), hp]
-    refine sum_congr rfl (fun T _ => ?_)
+    refine sum_congr rfl (fun T hT => ?_)
     rw [← prod_pow, ← prod_mul_distrib]
-    exact prod_congr rfl (fun m _ => by ring)
-  have hzero : ∀ t : ℕ, ∏ m ∈ s, (1 - ζ m ^ (b m + t)) = 0 := by
-    intro t
+    refine prod_congr rfl (fun m hm => ?_)
+    have hms : m ∈ s := mem_powerset.1 hT hm
+    rw [show w + (t : ℤ) - a m = (w - a m) + (t : ℕ) by ring,
+      zpow_add₀ ((hprim m hms).ne_zero (hs m hms).ne'), zpow_natCast]
+    ring
+  intro t
+  have hzero : ∏ m ∈ s, (1 - ζ m ^ (w + t - a m)) = 0 := by
     rw [hF]
     refine expSum_eq_zero (fun T => ∏ m ∈ T, ζ m) s.powerset
-      (fun T => ∏ m ∈ T, -(ζ m ^ b m)) ?_ t
+      (fun T => ∏ m ∈ T, -(ζ m ^ (w - a m))) ?_ t
     intro t' ht'
     rw [card_powerset] at ht'
     rw [← hF t']
     obtain ⟨m, hm, hmod⟩ := h t' ht'
     exact prod_eq_zero hm (by rw [(hcov m hm t').1 hmod, sub_self])
-  have hnat : ∀ t : ℕ, ∃ m ∈ s, z + t ≡ a m [ZMOD m] := by
-    intro t
-    obtain ⟨m, hm, h0⟩ := prod_eq_zero_iff.1 (hzero t)
-    exact ⟨m, hm, (hcov m hm t).2 (sub_eq_zero.1 h0).symm⟩
-  -- periodicity: it suffices to cover the `z + t` with `t ≥ 0`
-  intro x
-  set L : ℤ := ∏ m ∈ s, (m : ℤ) with hL
-  have hLpos : 0 < L := prod_pos (fun m hm => by exact_mod_cast hs m hm)
-  obtain ⟨m, hm, hmod⟩ := hnat ((x - z) % L).toNat
-  refine ⟨m, hm, ?_⟩
-  have ht : (((x - z) % L).toNat : ℤ) = (x - z) % L :=
-    Int.toNat_of_nonneg (Int.emod_nonneg _ hLpos.ne')
-  rw [ht] at hmod
-  have hmL : (m : ℤ) ∣ L := dvd_prod_of_mem _ hm
-  have hx : x ≡ z + (x - z) % L [ZMOD m] := by
-    have h2 := ((Int.mod_modEq (x - z) L).of_dvd hmL).add_left z
-    rw [show z + (x - z) = x by ring] at h2
-    exact h2.symm
-  exact hx.trans hmod
+  obtain ⟨m, hm, h0⟩ := prod_eq_zero_iff.1 hzero
+  exact ⟨m, hm, (hcov m hm t).2 (sub_eq_zero.1 h0).symm⟩
 
 /-- **Simpson's bound.** In an irreducible covering set `M`, every modulus `n ∈ M` satisfies
 `n ≤ 2 ^ (|M| - 1)`. Same statement as in `Challenge.lean` and in formal-conjectures. -/
@@ -148,39 +125,37 @@ theorem erdos_1189.variants.simpson (M : Finset ℕ) (hM : IsIrreducibleCovering
   classical
   intro n hn
   obtain ⟨⟨hpos, a, ha⟩, hirr⟩ := hM
-  have hsub : M.erase n ⊂ M := erase_ssubset hn
-  have hcard : (M.erase n).card = M.card - 1 := card_erase_of_mem hn
-  -- `M.erase n` is not a covering set: some `z₀` is covered only by the congruence of `n`
-  have hnot : ¬ ∀ z : ℤ, ∃ m ∈ M.erase n, z ≡ a m [ZMOD m] := by
-    intro hall
-    exact hirr _ hsub ⟨fun m hm => hpos m (mem_of_mem_erase hm), a, hall⟩
+  -- some `z₀` is covered by no congruence of `M.erase n`, hence by the congruence of `n`
+  have hnot : ¬ ∀ z : ℤ, ∃ m ∈ M.erase n, z ≡ a m [ZMOD m] := fun hall =>
+    hirr _ (erase_ssubset hn) ⟨fun m hm => hpos m (mem_of_mem_erase hm), a, hall⟩
   push Not at hnot
   obtain ⟨z₀, hz₀⟩ := hnot
   have hz₀n : z₀ ≡ a n [ZMOD n] := by
     obtain ⟨m, hm, hmod⟩ := ha z₀
     by_cases hmn : m = n
-    · rw [hmn] at hmod; exact hmod
+    · rwa [hmn] at hmod
     · exact absurd hmod (hz₀ m (mem_erase.2 ⟨hmn, hm⟩))
   by_contra hlt
   push Not at hlt
-  -- the `2 ^ (|M| - 1)` integers after `z₀` are covered by `M.erase n`
-  have hblock : ∀ t : ℕ, t < 2 ^ (M.erase n).card →
-      ∃ m ∈ M.erase n, (z₀ + 1) + t ≡ a m [ZMOD m] := by
+  rw [← card_erase_of_mem hn] at hlt
+  set k := (M.erase n).card
+  -- the `2 ^ k` integers `z₀ - 2 ^ k, …, z₀ - 1` are covered by `M.erase n`
+  have hblock : ∀ t : ℕ, t < 2 ^ k → ∃ m ∈ M.erase n, (z₀ - 2 ^ k) + t ≡ a m [ZMOD m] := by
     intro t ht
-    obtain ⟨m, hm, hmod⟩ := ha (z₀ + 1 + t)
+    obtain ⟨m, hm, hmod⟩ := ha (z₀ - 2 ^ k + t)
     by_cases hmn : m = n
-    · exfalso
+    · -- otherwise `n ∣ 2 ^ k - t` with `0 < 2 ^ k - t < n`
       rw [hmn] at hmod
-      have h1 : z₀ + 1 + t ≡ z₀ [ZMOD n] := hmod.trans hz₀n.symm
-      have h2 : (n : ℤ) ∣ ((t + 1 : ℕ) : ℤ) := by
-        have := Int.modEq_iff_dvd.1 h1.symm
-        rwa [show z₀ + 1 + (t : ℤ) - z₀ = ((t + 1 : ℕ) : ℤ) by push_cast; ring] at this
-      have h4 : n ≤ t + 1 := Nat.le_of_dvd (Nat.succ_pos t) (Int.natCast_dvd_natCast.1 h2)
-      rw [hcard] at ht
-      exact absurd hlt (not_lt.2 (h4.trans (Nat.succ_le_of_lt ht)))
+      have hd : (n : ℤ) ∣ ((2 ^ k - t : ℕ) : ℤ) := by
+        have := Int.modEq_iff_dvd.1 (hmod.trans hz₀n.symm)
+        rwa [show z₀ - (z₀ - 2 ^ k + t) = ((2 ^ k - t : ℕ) : ℤ) by
+          rw [Nat.cast_sub ht.le]; push_cast; ring] at this
+      have := Nat.le_of_dvd (by omega) (Int.natCast_dvd_natCast.1 hd)
+      omega
     · exact ⟨m, mem_erase.2 ⟨hmn, hm⟩, hmod⟩
-  obtain ⟨m, hm, hmod⟩ := cover_all_of_cover_block (M.erase n)
-    (fun m hm => lt_trans zero_lt_one (hpos m (mem_of_mem_erase hm))) a (z₀ + 1) hblock z₀
-  exact hz₀ m hm hmod
+  -- by Lemma B, `M.erase n` also covers `(z₀ - 2 ^ k) + 2 ^ k = z₀`
+  obtain ⟨m, hm, hmod⟩ := cover_of_cover_block (M.erase n)
+    (fun m hm => lt_trans zero_lt_one (hpos m (mem_of_mem_erase hm))) a (z₀ - 2 ^ k) hblock (2 ^ k)
+  exact hz₀ m hm (by simpa using hmod)
 
 end Erdos1189

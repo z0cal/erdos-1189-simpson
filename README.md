@@ -35,20 +35,21 @@ residues `0, 0, 1, 5, 7`. Its largest modulus is `12 ≤ 2^4`.
 1. **Lemma A** (`Erdos1189.expSum_eq_zero`). If `u(t) = ∑_{i ∈ s} cᵢ μᵢ^t` vanishes for
    `t = 0, …, |s| - 1`, then `u(t) = 0` for all `t ∈ ℕ`. Induction on `s`: the difference
    `u(t + 1) - μⱼ u(t)` is a sum over one term fewer.
-2. **Lemma B** (`Erdos1189.cover_all_of_cover_block`). If the congruences `x ≡ aₘ (mod m)`,
-   `m ∈ s`, cover `z, z + 1, …, z + 2^|s| - 1`, they cover `ℤ`.
-   - Let `ζₘ = e^{2πi/m}` and let `bₘ` be the residue of `z - aₘ` modulo `m`.
-   - Then `F(t) = ∏ₘ (1 - ζₘ^(bₘ + t))` vanishes exactly when `z + t` is covered.
-   - Expanding the product writes `F` as a sum of `2^|s|` exponentials indexed by the subsets of
-     `s`. Lemma A gives `F ≡ 0` on `ℕ`.
-   - Periodicity modulo `∏ m` extends the result to all integers.
+2. **Lemma B** (`Erdos1189.cover_of_cover_block`). If the congruences `x ≡ aₘ (mod m)`,
+   `m ∈ s`, cover `w, w + 1, …, w + 2^|s| - 1`, they cover every `w + t` with `t ≥ 0`. This is a
+   forward form of the Crittenden–Vanden Eynden theorem.
+   - Let `ζₘ = e^{2πi/m}`. Then `F(t) = ∏ₘ (1 - ζₘ^(w + t - aₘ))` vanishes exactly when `w + t`
+     is covered.
+   - Expanding the product writes `F` as a sum of `2^|s|` exponentials, one for each subset of `s`.
+   - Lemma A then gives `F(t) = 0` for every `t ≥ 0`.
 3. **The theorem** (`Erdos1189.erdos_1189.variants.simpson`). Suppose `n ∈ M` and
-   `n > 2^(|M| - 1)`.
+   `n > 2^(|M| - 1)`, and let `k = |M| - 1`.
    - By irreducibility, the congruences of `M \ {n}`, with the same residues, miss some `z₀`.
      So `z₀ ≡ aₙ (mod n)`.
-   - For `1 ≤ t ≤ 2^(|M| - 1) < n`, the integer `z₀ + t` is not covered by `n`. So it is covered
-     by `M \ {n}`.
-   - Lemma B then shows that `M \ {n}` covers `z₀` as well, a contradiction.
+   - The `2^k` integers `z₀ - 2^k, …, z₀ - 1` differ from `z₀` by less than `n`, so `n` does not
+     cover them. So `M \ {n}` covers them.
+   - Lemma B, with `w = z₀ - 2^k` and `t = 2^k`, shows that `M \ {n}` covers `z₀` as well, a
+     contradiction.
 
 Only the weak form of irreducibility is used, in which the residues are fixed.
 

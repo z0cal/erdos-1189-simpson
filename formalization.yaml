@@ -10,9 +10,10 @@ project:
     when no proper subset is a covering set. This is the statement erdos_1189.variants.simpson of
     the formal-conjectures repository, a known result attributed to R. J. Simpson (1985); no
     novelty is claimed. The proof is independent of Simpson's paper. It proves the
-    Crittenden–Vanden Eynden theorem (k congruences that cover 2^k consecutive integers cover all
-    integers) by roots of unity and a vanishing lemma for exponential sums, then applies it to the
-    congruences that remain after one modulus is removed.
+    Crittenden–Vanden Eynden theorem (k congruences that cover 2^k consecutive integers cover the
+    integers that follow) by roots of unity and a vanishing lemma for exponential sums, then applies it to the
+    congruences that remain after one modulus is removed, on the 2^k integers just before a point
+    that only the removed modulus covers.
   authors: ["zocal"]
   responsible_maintainers: ["zocal"]
   license: "Apache-2.0"
@@ -34,7 +35,7 @@ sources:
     location: "Proc. Amer. Math. Soc. 24 (1970), 475–481"
     relationship: "independently-proves"
     note: >-
-      Lemma Erdos1189.cover_all_of_cover_block is this theorem. Its statement was recalled from
+      Lemma Erdos1189.cover_of_cover_block is a forward form of this theorem (covering w, …, w + 2^k − 1 forces covering every w + t, t ≥ 0). Its statement was recalled from
       memory by the AI model; the paper was not consulted. The proof by roots of unity and
       Lemma A (Erdos1189.expSum_eq_zero) was written independently.
     author_endorsement: "not-contacted"
@@ -124,7 +125,7 @@ alignment:
       module: "Challenge / Solution"
       status: "proved"
     - source: "Crittenden–Vanden Eynden theorem (1970)"
-      lean: "Erdos1189.cover_all_of_cover_block"
+      lean: "Erdos1189.cover_of_cover_block"
       module: "Solution"
       status: "proved"
       note: "Auxiliary lemma, not part of the compared statement."
