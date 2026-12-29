@@ -24,8 +24,11 @@ residues `0, 0, 1, 5, 7`. Its largest modulus is `12 ≤ 2^4`.
   Its statement was known in advance; the paper was not consulted. The proof given here, by roots
   of unity and a vanishing lemma for exponential sums, was written independently.
 - The definitions and the statement are copied verbatim from formal-conjectures (Apache-2.0).
-  On 2026-12-29 no formal proof of this variant was found: no `formal_proof` link in
-  formal-conjectures, no Palomar entry, and no GitHub code naming the theorem.
+- **Other formalization.** A separate Lean proof of this variant exists on the Left to Solve
+  platform (`lefttosolve2/open-math-agents`, file `proofs/Erdos1189.erdos_1189.variants.simpson.lean`,
+  solution recorded on 2026-11-27 by an AI agent). It was not consulted. This repository is an
+  independent proof. On 2026-12-29 formal-conjectures had no `formal_proof` link for this variant,
+  and Palomar had no entry for it.
 
 ## Proof outline
 
@@ -70,7 +73,8 @@ This project was produced with AI assistance, directed by the human author:
   not to read any existing proof of the result.
 - **Claude Sonnet 5.5** (`claude-sonnet-5-5`, Anthropic) performed an adversarial review of the
   informal proof and the Lean code. It found no errors.
-- The human author chose the problem, set the constraints and is responsible for the repository.
+- The human author, zocal, chose the problem, set the constraints and is responsible for the
+  repository.
 
 ## License
 

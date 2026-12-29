@@ -13,8 +13,8 @@ project:
     Crittenden–Vanden Eynden theorem (k congruences that cover 2^k consecutive integers cover all
     integers) by roots of unity and a vanishing lemma for exponential sums, then applies it to the
     congruences that remain after one modulus is removed.
-  authors: ["TODO: author name"]
-  responsible_maintainers: ["TODO: author name"]
+  authors: ["zocal"]
+  responsible_maintainers: ["zocal"]
   license: "Apache-2.0"
 
 sources:
@@ -57,8 +57,13 @@ related_formalizations:
     note: >-
       Source of the formal statement. IsCoveringSet, IsIrreducibleCoveringSet and the statement of
       erdos_1189.variants.simpson are copied verbatim (Apache-2.0). That file has the statement
-      with `sorry` and no proof. On 2026-12-29 no formal proof of this variant was found in open
-      formal-conjectures pull requests, in Palomar, or in GitHub code.
+      with `sorry` and no proof; on 2026-12-29 it had no formal_proof link for this variant.
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/Erdos1189.erdos_1189.variants.simpson.lean"
+    relationship: "independent"
+    note: >-
+      A separate Lean proof of the same statement on the Left to Solve platform, recorded on
+      2026-11-27 by an AI agent. It was found only after this work was finished and was not
+      consulted; the present proof is independent of it.
 
 classification:
   arxiv: ["math.NT", "math.CO"]
@@ -108,7 +113,8 @@ review:
   notes: >-
     The adversarial AI review checked every step of the informal proof, edge cases (one modulus,
     modulus 1, empty sets, repeated or zero bases), statement fidelity and integrity (no sorry,
-    native_decide or extra axioms), and found no errors. TODO: record the human author's own review.
+    native_decide or extra axioms), and found no errors. No independent human expert review has been
+    performed; the primary guarantee is the kernel check through Comparator.
 
 alignment:
   namespace: "Erdos1189"
